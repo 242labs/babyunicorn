@@ -52,6 +52,7 @@ export default function Game() {
   // Visuals/interactions
   const [hairLength, setHairLength] = useState(1); // 0..1, drives mane size
   const [activeAction, setActiveAction] = useState<Action | null>(null);
+  const [lingerAction, setLingerAction] = useState<Action | null>(null);
   const [floaters, setFloaters] = useState<Floater[]>([]);
   const floaterId = useRef(0);
 
@@ -109,7 +110,9 @@ export default function Game() {
   function doAction(a: Action) {
     if (phase !== "playing") return;
     setActiveAction(a);
-    setTimeout(() => setActiveAction((cur) => (cur === a ? null : cur)), 1200);
+    setLingerAction(a);
+    setTimeout(() => setActiveAction((cur) => (cur === a ? null : cur)), 600);
+    setTimeout(() => setLingerAction((cur) => (cur === a ? null : cur)), 3000);
 
     let gained = 5;
     if (a === "shower") {
@@ -166,18 +169,20 @@ export default function Game() {
     setTeeth(1);
     setHairLength(1);
     setFloaters([]);
+    setActiveAction(null);
+    setLingerAction(null);
   }
 
   const cracks = Math.min(3, Math.floor(taps / 2));
   const happiest =
-    Math.min(clean, fed, styled, energy, teeth) > 0.6 && activeAction === null;
+    Math.min(clean, fed, styled, energy, teeth) > 0.6 && lingerAction === null;
 
   const mood: Mood =
-    activeAction === "shower"
+    lingerAction === "shower"
       ? "shower"
-      : activeAction === "walk"
+      : lingerAction === "walk"
         ? "walk"
-        : activeAction === "swim"
+        : lingerAction === "swim"
           ? "swim"
           : "default";
 
@@ -189,7 +194,6 @@ export default function Game() {
         flexDirection: "column",
         alignItems: "center",
         position: "relative",
-        overflow: "hidden",
       }}
     >
       <Scene mood={mood} />
@@ -310,11 +314,11 @@ export default function Game() {
               hairLength={hairLength}
               dirty={1 - clean}
               toothDirt={1 - teeth}
-              bubbles={activeAction === "shower"}
-              walking={activeAction === "walk"}
-              eating={activeAction === "feed"}
-              brushing={activeAction === "brush"}
-              swimming={activeAction === "swim"}
+              bubbles={lingerAction === "shower"}
+              walking={lingerAction === "walk"}
+              eating={lingerAction === "feed"}
+              brushing={lingerAction === "brush"}
+              swimming={lingerAction === "swim"}
               happy={happiest}
             />
           )}

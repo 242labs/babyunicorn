@@ -6,7 +6,7 @@ export default function Scene({ mood }: { mood: Mood }) {
   return (
     <div
       style={{
-        position: "absolute",
+        position: "fixed",
         inset: 0,
         zIndex: 0,
         overflow: "hidden",
