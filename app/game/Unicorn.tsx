@@ -3,18 +3,22 @@
 type Props = {
   hairLength: number; // 0 short -> 1 long
   dirty: number; // 0 clean -> 1 muddy
+  toothDirt: number; // 0 sparkly -> 1 yellow
   bubbles: boolean;
   walking: boolean;
   eating: boolean;
+  brushing: boolean;
   happy: boolean;
 };
 
 export default function Unicorn({
   hairLength,
   dirty,
+  toothDirt,
   bubbles,
   walking,
   eating,
+  brushing,
   happy,
 }: Props) {
   const maneLen = 18 + hairLength * 50; // controls hair length
@@ -93,6 +97,35 @@ export default function Unicorn({
         <circle cx="222" cy="120" r="2" fill="#a86b8c" />
         <circle cx="222" cy="128" r="2" fill="#a86b8c" />
 
+        {/* mouth + teeth */}
+        <path
+          d="M 208 132 Q 215 138 224 134"
+          stroke="#a86b8c"
+          strokeWidth="1.6"
+          fill="none"
+          strokeLinecap="round"
+        />
+        <rect
+          x="212"
+          y="133"
+          width="4"
+          height="5"
+          rx="1"
+          fill={toothColor(toothDirt)}
+          stroke="#a86b8c"
+          strokeWidth="0.8"
+        />
+        <rect
+          x="217"
+          y="133"
+          width="4"
+          height="5"
+          rx="1"
+          fill={toothColor(toothDirt)}
+          stroke="#a86b8c"
+          strokeWidth="0.8"
+        />
+
         {/* ear */}
         <path d="M 158 78 L 168 60 L 178 82 Z" fill="#ffd6f0" stroke="#e9b8d8" strokeWidth="2" />
 
@@ -158,6 +191,24 @@ export default function Unicorn({
             <path d="M 240 119 Q 244 116 246 120" stroke="#3a7a2a" strokeWidth="2" fill="none" />
           </g>
         )}
+
+        {/* brushing toothbrush */}
+        {brushing && (
+          <g style={{ transformOrigin: "232px 138px", animation: "shake 0.4s ease-in-out infinite" }}>
+            <rect x="228" y="136" width="22" height="5" rx="2" fill="#7a5cff" />
+            <rect x="226" y="133" width="6" height="11" rx="1.5" fill="#ffffff" stroke="#a86b8c" strokeWidth="0.6" />
+            <line x1="227" y1="135" x2="231" y2="135" stroke="#cfd9ff" strokeWidth="0.6" />
+            <line x1="227" y1="137" x2="231" y2="137" stroke="#cfd9ff" strokeWidth="0.6" />
+            <line x1="227" y1="139" x2="231" y2="139" stroke="#cfd9ff" strokeWidth="0.6" />
+            <line x1="227" y1="141" x2="231" y2="141" stroke="#cfd9ff" strokeWidth="0.6" />
+          </g>
+        )}
+        {brushing && (
+          <g>
+            <text x="206" y="118" fontSize="10" style={{ animation: "sparkle 0.8s ease-in-out infinite" }}>✨</text>
+            <text x="225" y="115" fontSize="8" style={{ animation: "sparkle 1s ease-in-out infinite" }}>✨</text>
+          </g>
+        )}
       </svg>
 
       {/* Bubbles overlay */}
@@ -185,4 +236,13 @@ export default function Unicorn({
       )}
     </div>
   );
+}
+
+function toothColor(dirt: number) {
+  // Lerp from white (#ffffff) to yellow (#e6c878) as dirt rises 0..1
+  const d = Math.max(0, Math.min(1, dirt));
+  const r = Math.round(255 + (230 - 255) * d);
+  const g = Math.round(255 + (200 - 255) * d);
+  const b = Math.round(255 + (120 - 255) * d);
+  return `rgb(${r}, ${g}, ${b})`;
 }
