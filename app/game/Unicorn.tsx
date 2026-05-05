@@ -8,6 +8,7 @@ type Props = {
   walking: boolean;
   eating: boolean;
   brushing: boolean;
+  swimming: boolean;
   happy: boolean;
 };
 
@@ -19,6 +20,7 @@ export default function Unicorn({
   walking,
   eating,
   brushing,
+  swimming,
   happy,
 }: Props) {
   const maneLen = 18 + hairLength * 50; // controls hair length
@@ -30,11 +32,13 @@ export default function Unicorn({
         position: "relative",
         width: 260,
         height: 260,
-        animation: walking
-          ? "bounce 0.5s ease-in-out infinite"
-          : happy
-            ? "wiggle 1s ease-in-out infinite"
-            : "bounce 2s ease-in-out infinite",
+        animation: swimming
+          ? "paddle 0.7s ease-in-out infinite"
+          : walking
+            ? "bounce 0.5s ease-in-out infinite"
+            : happy
+              ? "wiggle 1s ease-in-out infinite"
+              : "bounce 2s ease-in-out infinite",
       }}
     >
       <svg viewBox="0 0 260 260" width="260" height="260">
@@ -232,6 +236,44 @@ export default function Unicorn({
               }}
             />
           ))}
+        </div>
+      )}
+
+      {/* Swim bubbles trailing from the unicorn */}
+      {swimming && (
+        <div style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
+          {[...Array(14)].map((_, i) => {
+            const size = 8 + (i % 4) * 5;
+            return (
+              <div
+                key={i}
+                style={{
+                  position: "absolute",
+                  left: `${10 + (i * 13) % 80}%`,
+                  bottom: `${(i * 7) % 30}%`,
+                  width: size,
+                  height: size,
+                  borderRadius: "50%",
+                  background:
+                    "radial-gradient(circle at 30% 30%, rgba(255,255,255,0.95), rgba(180,220,255,0.4))",
+                  border: "1px solid rgba(255,255,255,0.7)",
+                  animation: `swim-bubble ${1.4 + (i % 4) * 0.3}s ease-in infinite`,
+                  animationDelay: `${i * 0.12}s`,
+                }}
+              />
+            );
+          })}
+          <style>{`
+            @keyframes swim-bubble {
+              0% { transform: translateY(0) scale(0.6); opacity: 0; }
+              20% { opacity: 1; }
+              100% { transform: translateY(-180px) scale(1.2); opacity: 0; }
+            }
+            @keyframes paddle {
+              0%, 100% { transform: translateY(0) rotate(-3deg); }
+              50% { transform: translateY(-6px) rotate(3deg); }
+            }
+          `}</style>
         </div>
       )}
     </div>

@@ -2,10 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import Egg from "./Egg";
+import Scene, { type Mood } from "./Scene";
 import Unicorn from "./Unicorn";
 
 type Phase = "egg" | "hatching" | "playing";
-type Action = "shower" | "feed" | "haircut" | "walk" | "brush";
+type Action = "shower" | "feed" | "haircut" | "walk" | "brush" | "swim";
 
 type Floater = {
   id: number;
@@ -27,6 +28,7 @@ const ACTIONS: {
   { key: "brush", label: "Brush", emoji: "🪥", bg: "#cfe9ff", hint: "Clean my teeth!" },
   { key: "haircut", label: "Haircut", emoji: "✂️", bg: "#ffe6a8", hint: "Style my mane!" },
   { key: "walk", label: "Walk", emoji: "🐾", bg: "#d6f5c8", hint: "Let's go!" },
+  { key: "swim", label: "Swim", emoji: "🏊", bg: "#bce5ff", hint: "Splash time!" },
 ];
 
 const STAT_DECAY_MS = 1500; // every tick
@@ -132,6 +134,12 @@ export default function Game() {
       const need = 1 - energy;
       gained = Math.round(5 + need * 20);
       setEnergy(1);
+    } else if (a === "swim") {
+      const energyNeed = 1 - energy;
+      const cleanNeed = 1 - clean;
+      gained = Math.round(8 + energyNeed * 14 + cleanNeed * 10);
+      setEnergy(1);
+      setClean((c) => Math.min(1, c + 0.6));
     }
 
     setScore((s) => s + gained);
@@ -164,6 +172,15 @@ export default function Game() {
   const happiest =
     Math.min(clean, fed, styled, energy, teeth) > 0.6 && activeAction === null;
 
+  const mood: Mood =
+    activeAction === "shower"
+      ? "shower"
+      : activeAction === "walk"
+        ? "walk"
+        : activeAction === "swim"
+          ? "swim"
+          : "default";
+
   return (
     <main
       style={{
@@ -175,6 +192,7 @@ export default function Game() {
         overflow: "hidden",
       }}
     >
+      <Scene mood={mood} />
       {/* Top bar */}
       <div
         style={{
@@ -184,6 +202,8 @@ export default function Game() {
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
+          position: "relative",
+          zIndex: 1,
         }}
       >
         <div
@@ -222,6 +242,8 @@ export default function Game() {
           textAlign: "center",
           animation: "rainbow-text 4s linear infinite",
           textShadow: "2px 2px 0 #fff",
+          position: "relative",
+          zIndex: 1,
         }}
       >
         Baby Unicorn
@@ -239,6 +261,7 @@ export default function Game() {
           alignItems: "center",
           justifyContent: "center",
           padding: "0 16px",
+          zIndex: 1,
         }}
       >
         {/* Sparkles background */}
@@ -291,6 +314,7 @@ export default function Game() {
               walking={activeAction === "walk"}
               eating={activeAction === "feed"}
               brushing={activeAction === "brush"}
+              swimming={activeAction === "swim"}
               happy={happiest}
             />
           )}
@@ -345,8 +369,10 @@ export default function Game() {
             maxWidth: 520,
             padding: "12px 16px 24px",
             display: "grid",
-            gridTemplateColumns: "repeat(5, 1fr)",
-            gap: 8,
+            gridTemplateColumns: "repeat(3, 1fr)",
+            gap: 10,
+            position: "relative",
+            zIndex: 1,
           }}
         >
           {ACTIONS.map((a) => {
@@ -359,7 +385,9 @@ export default function Game() {
                     ? teeth
                     : a.key === "haircut"
                       ? styled
-                      : energy;
+                      : a.key === "swim"
+                        ? Math.min(energy, clean)
+                        : energy;
             const needs = stat < 0.4;
             return (
               <button
@@ -400,6 +428,7 @@ export default function Game() {
             position: "absolute",
             top: 14,
             right: 14,
+            zIndex: 2,
             background: "rgba(255,255,255,0.6)",
             border: "none",
             borderRadius: 999,
