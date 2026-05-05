@@ -5,7 +5,7 @@ import Egg from "./Egg";
 import Unicorn from "./Unicorn";
 
 type Phase = "egg" | "hatching" | "playing";
-type Action = "shower" | "feed" | "haircut" | "walk";
+type Action = "shower" | "feed" | "haircut" | "walk" | "brush";
 
 type Floater = {
   id: number;
@@ -24,6 +24,7 @@ const ACTIONS: {
 }[] = [
   { key: "shower", label: "Shower", emoji: "🚿", bg: "#bce5ff", hint: "Make me clean!" },
   { key: "feed", label: "Feed", emoji: "🍎", bg: "#ffd1d1", hint: "I'm hungry!" },
+  { key: "brush", label: "Brush", emoji: "🪥", bg: "#cfe9ff", hint: "Clean my teeth!" },
   { key: "haircut", label: "Haircut", emoji: "✂️", bg: "#ffe6a8", hint: "Style my mane!" },
   { key: "walk", label: "Walk", emoji: "🐾", bg: "#d6f5c8", hint: "Let's go!" },
 ];
@@ -44,6 +45,7 @@ export default function Game() {
   const [fed, setFed] = useState(1);
   const [styled, setStyled] = useState(1);
   const [energy, setEnergy] = useState(1);
+  const [teeth, setTeeth] = useState(1);
 
   // Visuals/interactions
   const [hairLength, setHairLength] = useState(1); // 0..1, drives mane size
@@ -75,6 +77,7 @@ export default function Game() {
       setFed((v) => Math.max(0, v - STAT_DECAY));
       setStyled((v) => Math.max(0, v - STAT_DECAY * 0.7));
       setEnergy((v) => Math.max(0, v - STAT_DECAY * 0.8));
+      setTeeth((v) => Math.max(0, v - STAT_DECAY * 0.6));
     }, STAT_DECAY_MS);
     return () => clearInterval(id);
   }, [phase]);
@@ -115,6 +118,11 @@ export default function Game() {
       const need = 1 - fed;
       gained = Math.round(5 + need * 20);
       setFed(1);
+      setTeeth((t) => Math.max(0, t - 0.15));
+    } else if (a === "brush") {
+      const need = 1 - teeth;
+      gained = Math.round(5 + need * 20);
+      setTeeth(1);
     } else if (a === "haircut") {
       const need = 1 - styled;
       gained = Math.round(5 + need * 20);
@@ -147,13 +155,14 @@ export default function Game() {
     setFed(1);
     setStyled(1);
     setEnergy(1);
+    setTeeth(1);
     setHairLength(1);
     setFloaters([]);
   }
 
   const cracks = Math.min(3, Math.floor(taps / 2));
   const happiest =
-    Math.min(clean, fed, styled, energy) > 0.6 && activeAction === null;
+    Math.min(clean, fed, styled, energy, teeth) > 0.6 && activeAction === null;
 
   return (
     <main
@@ -277,9 +286,11 @@ export default function Game() {
             <Unicorn
               hairLength={hairLength}
               dirty={1 - clean}
+              toothDirt={1 - teeth}
               bubbles={activeAction === "shower"}
               walking={activeAction === "walk"}
               eating={activeAction === "feed"}
+              brushing={activeAction === "brush"}
               happy={happiest}
             />
           )}
@@ -319,6 +330,7 @@ export default function Game() {
           >
             <StatBar label="🛁 Clean" value={clean} color="#5cb8ff" />
             <StatBar label="🍎 Full" value={fed} color="#ff7a8a" />
+            <StatBar label="🪥 Teeth" value={teeth} color="#86d0ff" />
             <StatBar label="💇 Mane" value={styled} color="#ffb84d" />
             <StatBar label="⚡ Energy" value={energy} color="#7ad96a" />
           </div>
@@ -333,8 +345,8 @@ export default function Game() {
             maxWidth: 520,
             padding: "12px 16px 24px",
             display: "grid",
-            gridTemplateColumns: "repeat(4, 1fr)",
-            gap: 10,
+            gridTemplateColumns: "repeat(5, 1fr)",
+            gap: 8,
           }}
         >
           {ACTIONS.map((a) => {
@@ -343,9 +355,11 @@ export default function Game() {
                 ? clean
                 : a.key === "feed"
                   ? fed
-                  : a.key === "haircut"
-                    ? styled
-                    : energy;
+                  : a.key === "brush"
+                    ? teeth
+                    : a.key === "haircut"
+                      ? styled
+                      : energy;
             const needs = stat < 0.4;
             return (
               <button
